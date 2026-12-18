@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>I love you flower</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2307040a'/%3E%3Cpath d='M16 7c3 3 5 6 5 9a5 5 0 0 1-10 0c0-3 2-6 5-9z' fill='%23ff8fab'/%3E%3C/svg%3E">
 <meta name="claude:search" content="An animated 3D flower made entirely of the sentence I love you, written 22,186 times in 117 languages. Words fly in to form a bud, it blooms, and the camera dives close enough to read them. Each language and its phrase scrolls past in the corner. Drag to orbit, scroll to zoom, scrub the timeline. Pink and green lettering on black. Word art, typographic rose, WebGL text sculpture.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +40,17 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 <section id="stage">
   <canvas id="flower" role="img" aria-label="A pink flower made of the words I love you in 117 languages. Drag to turn it, scroll or pinch to zoom."></canvas>
   <div id="said"><ol id="list"></ol></div>
+  <h1 id="keshuu">For Keshuu</h1>
+  <div id="song" role="group" aria-label="Song: Snowman by Sia">
+    <button id="song-toggle" type="button" aria-label="Play Snowman by Sia" title="Play"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2v9.6L10.6 6z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.4h3v9.2H2zM7 1.4h3v9.2H7z"/></svg></button>
+    <span id="song-title">Snowman<small>Sia</small></span>
+    <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
+  </div>
+  <div id="lyrics" aria-label="Lyrics for Snowman">
+    <p id="ly-prev" aria-hidden="true"></p>
+    <p id="ly-cur"></p>
+    <p id="ly-next" aria-hidden="true"></p>
+  </div>
   <p id="quote">However you say it,<br>it blooms the same.</p>
   <p id="wait">Writing 22,186 sentences…</p>
 </section>
@@ -608,6 +620,112 @@ async function start() {
   requestAnimationFrame(ms => { last = ms / 1000; frame(ms); });
 }
 start().catch(e => { $('wait').textContent = e.message; });
+}
+</script>
+<style>
+/* ===== additions: For Keshuu, Snowman song, timed lyrics (does not touch the flower) ===== */
+#keshuu{position:absolute;z-index:6;left:max(18px,2vw);top:clamp(12px,2.6vh,24px);margin:0;padding:6px 0;font:600 clamp(16px,2.2vmin,21px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.34em;text-transform:uppercase;color:#fbeef2;text-shadow:0 0 20px rgba(255,143,171,.5),0 0 9px #000,0 0 3px #000,0 0 2px #000;pointer-events:none;white-space:nowrap}
+#keshuu::after{content:"";display:block;width:3.2em;height:1px;margin-top:.6em;background:linear-gradient(90deg,var(--rose),transparent)}
+#song{position:absolute;z-index:6;right:max(14px,2vw);top:clamp(10px,2.2vh,20px);display:flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border:1px solid var(--line);border-radius:999px;background:rgba(15,10,18,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 24px #0006}
+#song button{min-height:34px;width:34px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#1a0d14;flex:none;transition:transform .15s,background .15s}
+#song button:hover{background:var(--rose);transform:scale(1.06)}
+#song button svg{width:12px;height:12px;display:block;fill:currentColor}
+#song .i-pause{display:none}
+#song.playing .i-play{display:none}
+#song.playing .i-pause{display:block}
+#song-title{font:italic 500 16px/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);white-space:nowrap}
+#song-title small{font:500 10px/1 "Space Grotesk",system-ui,sans-serif;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-left:6px}
+#vol{width:78px;height:32px;margin:0;padding:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+#vol::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(90deg,var(--rose) var(--v,70%),var(--line) 0)}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;margin-top:-4.5px;border-radius:50%;background:var(--ink)}
+#vol::-moz-range-track{height:2px;border-radius:2px;background:var(--line)}
+#vol::-moz-range-progress{height:2px;border-radius:2px;background:var(--rose)}
+#vol::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--ink)}
+#lyrics{position:absolute;z-index:5;right:max(22px,3vw);top:50%;transform:translateY(-50%);width:min(300px,26vw);padding:14px 18px 16px;pointer-events:none;text-align:left;border:1px solid rgba(43,29,39,.9);border-radius:16px;background:rgba(15,10,18,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}
+#lyrics p{margin:0;font:italic 500 clamp(19px,3.2vmin,25px)/1.34 "Cormorant Garamond",Georgia,serif;text-shadow:0 0 12px #000,0 0 4px #000,0 0 2px #000}
+#ly-prev,#ly-next{font-size:clamp(14px,2.3vmin,18px);color:var(--soft);opacity:.55;min-height:1.34em}
+#ly-cur{color:var(--ink);min-height:1.34em;margin:6px 0!important}
+#ly-cur .w{color:rgba(251,238,242,.42);transition:color .16s,text-shadow .16s}
+#ly-cur .w.done{color:var(--ink)}
+#ly-cur .w.now{color:var(--rose);text-shadow:0 0 16px rgba(255,143,171,.9),0 0 4px #000}
+@media (max-width:640px){
+  #keshuu{left:16px;top:10px;font-size:14px;letter-spacing:.26em}
+  #keshuu::after{display:none}
+  #song{right:10px;top:7px;gap:4px;padding:3px 9px 3px 4px}
+  #song-title{display:none}
+  #vol{width:54px}
+  #lyrics{left:14px;right:14px;top:54px;width:auto;transform:none;text-align:center;padding:8px 12px 10px;border:0;border-radius:12px;background:rgba(7,4,10,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none}
+  #ly-prev,#ly-next{display:none}
+  #ly-cur{font-size:17px;margin:0!important}
+}
+</style>
+<audio id="snowman" src="snowman.mp3" loop preload="auto"></audio>
+<script>
+// ===== additions: Snowman player + word-by-word lyrics =====
+// Timings come from the SRT captions; caption noise ([music], [singing], >>) is removed and
+// misheard words are corrected to the real lyric. Each cue is split into words by length.
+{
+const SONG_CUES = [
+  [0.00, 2.04, "I want you to know that I'm"],
+  [2.04, 4.76, "never leaving, 'cause I'm Mrs. Snow"],
+  [4.76, 6.55, "'Til death we'll be freezing, yeah"],
+  [6.55, 8.88, "you are my home, my home for all"],
+  [8.88, 10.48, "seasons, so come on"],
+  [11.96, 12.64, "let's go"],
+  [12.64, 15.08, "Let's go below zero and hide from the"],
+  [15.08, 17.03, "sun, I love you forever"],
+  [17.03, 19.07, "where we'll have some fun"]
+];
+const audio = document.getElementById('snowman'), songBox = document.getElementById('song'),
+  toggleBtn = document.getElementById('song-toggle'), volEl = document.getElementById('vol'),
+  prevEl = document.getElementById('ly-prev'), curEl = document.getElementById('ly-cur'), nextEl = document.getElementById('ly-next');
+const cues = SONG_CUES.map(([a, b, text]) => {
+  const words = text.split(/\s+/), wt = words.map(w => Math.max(2, w.replace(/[^\p{L}\p{N}']/gu, '').length) + .6);
+  const total = wt.reduce((s, x) => s + x, 0);
+  let acc = 0;
+  return { a, b, words: words.map((w, i) => { const s = a + acc / total * (b - a); acc += wt[i]; return { text: w, start: s, end: a + acc / total * (b - a) }; }) };
+});
+let active = -2, spans = [];
+function render(idx) {
+  active = idx;
+  prevEl.textContent = idx > 0 ? cues[idx - 1].words.map(w => w.text).join(' ') : '';
+  nextEl.textContent = idx + 1 < cues.length ? cues[idx + 1].words.map(w => w.text).join(' ') : '';
+  curEl.textContent = ''; spans = [];
+  cues[idx].words.forEach((w, i) => {
+    if (i) curEl.append(' ');
+    const s = document.createElement('span'); s.className = 'w'; s.textContent = w.text; curEl.append(s); spans.push({ el: s, w });
+  });
+}
+function lyricTick() {
+  const t = audio.currentTime, go = !audio.paused || t > 0;
+  let idx = 0;
+  for (let i = 0; i < cues.length; i++) if (t >= cues[i].a) idx = i;
+  if (idx !== active) render(idx);
+  for (const { el, w } of spans) {
+    const cls = 'w' + (t >= w.end ? ' done' : go && t >= w.start ? ' now' : '');
+    if (el.className !== cls) el.className = cls;
+  }
+  requestAnimationFrame(lyricTick);
+}
+function songUI() {
+  const playing = !audio.paused;
+  songBox.classList.toggle('playing', playing);
+  toggleBtn.setAttribute('aria-label', playing ? 'Pause Snowman by Sia' : 'Play Snowman by Sia');
+  toggleBtn.title = playing ? 'Pause' : 'Play';
+}
+function setVol(v) {
+  v = Math.max(0, Math.min(1, +v || 0));
+  audio.volume = v; volEl.value = v; volEl.style.setProperty('--v', v * 100 + '%');
+}
+toggleBtn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+volEl.oninput = e => setVol(e.target.value);
+audio.addEventListener('play', songUI); audio.addEventListener('pause', songUI);
+setVol(0.7);
+render(0);
+lyricTick();
+// Browsers block autoplay with sound until a click or tap. Try once; if it is blocked, the Play button stays ready.
+const auto = audio.play(); if (auto) auto.catch(() => {});
+songUI();
 }
 </script>
 </body>
